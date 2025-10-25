@@ -62,6 +62,7 @@ def main(name,from_date,to_date):
 
     global Fee_Earnings
     global Fee_DailyTrends
+    Fee_Earnings.to_csv('data.csv', index=False)
     #Ad_Fee
     # print(Fee_Earnings['Date Shipped'])
     Fee_Earnings = Fee_Earnings[pd.to_datetime(Fee_Earnings['Date Shipped'], format='%Y-%m-%d %H:%M:%S', errors='coerce').notna()]
@@ -95,6 +96,7 @@ def main(name,from_date,to_date):
     merged_data = merged_data.drop(columns=['Date'])
     merged_data = pd.merge(merged_data, grouped_data2, left_on='Date Shipped',right_on='Date' ,how='left').fillna({'Total Items Ordered': 0})
     merged_data = merged_data.drop(columns=['Date'])
+    
 
     # print(merged_data)
     if main_dash(merged_data,from_date,to_date):
@@ -102,6 +104,8 @@ def main(name,from_date,to_date):
     if pie_chart(Fee_Earnings,from_date,to_date):
         pass
     if bar_chart(Fee_Earnings,from_date,to_date):
+        pass
+    if returns(Fee_Earnings,from_date,to_date):
         pass
     mx_adfee=max_adfee(Fee_Earnings,from_date,to_date)
     mx_quan=max_quantity(Fee_Orders,from_date,to_date)
@@ -312,16 +316,31 @@ def bar_chart(Z,from_date,to_date):
     return True
 
 
+def returns(r,from_date,to_date):
+    from_date = pd.to_datetime(from_date)
+    to_date = pd.to_datetime(to_date)
+    r['Date Shipped'] = pd.to_datetime(r['Date Shipped'])
+    r = r[(r['Date Shipped'] >= from_date) & (r['Date Shipped'] <= to_date)]
+    r['Returns'] = r['Returns'].astype(int)
+    returns_by_category = r.groupby('Category')['Returns'].sum()
+    
+    
+    short_category_names = returns_by_category.index.str.split().str[0]
 
+    # Create a bar chart
+    plt.figure(figsize=(18, 9)) 
+    bars = plt.bar(short_category_names, returns_by_category, color="red") 
+    plt.xlabel('Category ')
+    plt.ylabel('Number of Returns')
+    plt.title('Number of Returned Products by Category')
+    plt.xticks(rotation=45, ha='right')
 
-
-
-
-
-
-
-
-
-
+    # Add count labels on top of bars
+    for bar, count in zip(bars, returns_by_category):
+        plt.text(bar.get_x() + bar.get_width() / 2 - 0.15, bar.get_height() + 0.05, count, fontsize=10)
+    plt.legend('Returns', loc='upper right')
+    plt.tight_layout()
+    plt.savefig(fname="static/images/returns.png",bbox_inches="tight")
+    return True
 
 

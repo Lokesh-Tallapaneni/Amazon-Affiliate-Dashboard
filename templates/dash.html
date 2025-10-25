@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Amazon Affiliate Dashboard</title>
+    <title>Agile Dashboard</title>
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
     <style>
         /* CSS for the error message */
@@ -10,23 +10,35 @@
         }
     </style>
     <script>
-        function changeImage() {
-            var selectedOption = document.getElementById("imageSelect").value;
+                window.addEventListener('beforeunload', function(event) {
+            // Check if the target URL is outside the current domain
+            if (!event.currentTarget.location.href.startsWith(window.location.origin)) {
+                // Send logout request to server
+                fetch("/logout", { method: "POST" });
+            }
+        });
+        function logout() {
+         fetch("/logout", { method: "POST" });   
+        }
+        function changeImage(type) {
             var imageContainer = document.getElementById("imageContainer");
-            
-            if (selectedOption === "pie") {
-                imageContainer.innerHTML = '<img src="{{ url_for("static", filename="images/piepic.png") }}" alt="Pie Image">';
-            } else if (selectedOption === "bar") {
-                imageContainer.innerHTML = '<img src="{{ url_for("static", filename="images/barpic.png") }}" alt="Bar Image">';
+            if (type === "pie") {
+                imageContainer.src = "{{ url_for('static', filename='images/piepic.png') }}";
+            } else if (type === "bar") {
+                imageContainer.src = "{{ url_for('static', filename='images/barpic.png') }}";
+            } else if (type === "returns") {
+                imageContainer.src = "{{ url_for('static', filename='images/returns.png') }}";
             }
         }
     </script>    
 </head>
 <body>
     <header>
-        <h1>Amazon Affiliate Dashboard</h1>
+        <h1>Agile Dashboard</h1>
         <a href="{{ url_for('get_recommendations') }}" class="previous">Recommendations</a>
+        <a href="{{ url_for('chat') }}" class="previous">Chat Support</a>
         <a href="{{ url_for('data') }}" class="previous">Click to show products as per dates</a>
+        <a onclick="logout()" href="{{url_for('index')}}" class="previous">logout</a>
     </header>
     <p id="trackingID"></p>
     <h2>Summary of the Report</h2>
@@ -69,20 +81,21 @@
         <!-- <a href="{{ url_for('get_recommendations') }}" class="previous">Recommendations</a>
         <a href="{{ url_for('data') }}" class="previous">Click to show products as per dates</a> -->
     </div>
+    <div class="image-container">
+    <img src="{{ url_for('static', filename='images/dash.png') }}" alt="Image 1">
+    </div>
+    <h1>Category</h1><br>
+    <div class="dropdown">
+        <button class="dropbtn">Select type of visualization</button>
+        <div class="dropdown-content">
+            <a href="#" onclick="changeImage('pie')">Pie Chart</a>
+            <a href="#" onclick="changeImage('bar')">Bar Chart</a>
+            <a href="#" onclick="changeImage('returns')">Returns Chart</a>
+        </div>
+    </div>
 
     <div class="image-container">
-        <img src="{{ url_for('static', filename='images/dash.png') }}" alt="Image 1">
-        <h2>Category</h2>
-
-        <label for="imageSelect">Select type of visualization:</label>
-        <select id="imageSelect" onchange="changeImage()">
-            <option value="pie">Pie Chart</option>
-            <option value="bar">Bar Chart</option>
-        </select>
-    
-        <div id="imageContainer">
-            <img src="{{ url_for('static', filename='images/piepic.png') }}" alt="Default Image">
-        </div>
+        <img src="{{ url_for('static', filename='images/piepic.png') }}" alt="Default Image" id="imageContainer">
     </div>
     <br>
     <p> Top 10 Ad Fees Products</p>

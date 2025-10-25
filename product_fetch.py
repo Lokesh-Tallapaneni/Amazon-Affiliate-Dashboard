@@ -1,24 +1,13 @@
 from amazon_paapi import AmazonApi
 import pandas as pd
 from time import sleep
-import os
 
-# KEY = "YOUR_ACCESS_KEY"
-# SECRET = "YOUR_SECRET_KEY"
-# TAG = "YOUR_ASSOCIATE_TAG"
 
 
 # Create a DataFrame
 product_data_list = []
-keyword=["deals","electronics","mobiles","today deals","offers","kitchen ware","sports","shirts","men shirts","appliances","pants","shoes","toys","laptops","bags","wallets","hand bags","saree","discounts","offers","televisions","ear buds","mobile accessories","watches","grocery","household supplies"]
-def gen_product():
-    if os.path.isfile('api_credentials.txt'):
-        with open('api_credentials.txt', 'r') as r:
-            data = r.readlines()
-
-        KEY=str(data[0]).strip()
-        SECRET=str(data[1]).strip()
-        TAG=str(data[2]).strip()
+keyword=["deals","electronics","mobiles","today deals","offers","kitchen ware","sports","shirts","men shirts","appliances","pants","shoes","toys","laptops","bags","wallets","hand bags","saree","televisions","ear buds","mobile accessories","watches","grocery","household supplies"]
+def gen_product(KEY, SECRET, TAG):
     def search_product(i):
         amazon = AmazonApi(KEY, SECRET, TAG, country='IN', throttling=1)
         search_result = amazon.search_items(keywords=i)
@@ -65,8 +54,6 @@ def gen_product():
         sleep(2)
 
     df = pd.DataFrame(product_data_list)
-    # Save the DataFrame to a CSV file
-    # df.to_csv('products.csv', index=False)
     sht_name="Product_details"
     # Create an Excel writer object
     with pd.ExcelWriter('product_details.xlsx', engine='xlsxwriter') as writer:
